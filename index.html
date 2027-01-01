@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스톱워치</title>
+<style>
+*{box-sizing:border-box}
+body{--bg:#f3f4fb;--paper:white;--ink:#191b32;--muted:#73768b;--soft:#f2f2fa;--accent:#6845ec;--line:#e9eaf2;margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,"Malgun Gothic",sans-serif;min-height:100svh;padding:clamp(24px,9vh,100px) 14px}
+body.dark{--bg:#111222;--paper:#1d1e31;--ink:#fafaff;--muted:#b4b5ca;--soft:#2b2c43;--accent:#a38aff;--line:#32344b;color-scheme:dark}
+main{max-width:680px;margin:auto;background:var(--paper);border-radius:30px;box-shadow:0 14px 55px #30316b10;padding:clamp(18px,5vw,40px)}
+header,h1,button,.actions,h2{display:flex;align-items:center}
+header,.actions{justify-content:space-between}
+h1,h2{margin:0;gap:10px;letter-spacing:-.04em}
+h1{font-size:22px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+h1 svg{color:var(--accent);width:29px;height:29px}
+button{background:var(--soft);color:inherit;border:0;font:inherit;font-weight:650;justify-content:center;gap:8px;cursor:pointer;transition:transform .15s}
+button:enabled:hover{transform:translateY(-2px);filter:brightness(.96)}
+button:active{scale:.97}
+button:disabled{color:var(--muted);cursor:default}
+#theme{border-radius:50%;width:42px;height:42px}
+.scale{position:relative;margin:48px auto 18px;height:42px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 25% 75%,transparent)}
+#ticks{position:absolute;inset:12px -100px 0;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 80px) bottom center/80px 26px repeat-x,repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 16px) bottom center/16px 13px repeat-x;opacity:.24}
+.scale:after{content:"";position:absolute;left:50%;translate:-50%;background:var(--accent);height:100%;width:12px;clip-path:polygon(0 0,100% 0,64% 20%,64% 100%,36% 100%,36% 20%)}
+#timer{text-align:center;white-space:nowrap;font:600 min(11.7vw,86px)/1.2 Arial,sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+#fraction{font-size:.72em;color:var(--accent)}
+.actions{max-width:490px;margin:36px auto 45px;gap:12px}
+.actions button{height:60px;border-radius:32px;flex:1}
+#toggle{background:#6845ec;color:white;flex:1.55;box-shadow:0 7px 16px #6645ed30;font-size:18px}
+section{border-top:1px solid var(--line);padding-top:26px}
+h2{font-size:18px}
+#count{border-radius:15px;background:var(--soft);color:var(--accent);padding:3px 10px;font-size:14px}
+#empty{text-align:center;color:var(--muted);font-size:14px;margin:40px auto 18px}
+#empty svg{display:block;margin:0 auto 12px;width:30px;height:30px;opacity:.7}
+#records{max-height:270px;overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font:15px Arial,sans-serif;font-variant-numeric:tabular-nums}
+th,td{padding:14px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:13px;background:var(--paper);position:sticky;top:0}
+:is(th,td):first-child{text-align:left}
+@media(max-width:500px){.actions{gap:7px}.actions button{height:50px;font-size:14px;gap:4px;padding:0}.actions svg{width:16px}#toggle{font-size:16px}table{font-size:13px}}
+
+body{--ink:#172d43;--muted:#465d73;--accent:#326083;--soft:#e0eaf3;--line:#54718b47;--paper:#eff6fbd9;display:grid;align-items:center;padding:32px 5vw;background:#44566e}
+body::before{content:"";position:fixed;inset:0;background:url("pinocchio.svg") center center/100vw 50vw repeat;z-index:-1}
+body.dark{--ink:#f5f9ff;--accent:#ffcf91;--muted:#bed2e4;--paper:#102337de;--soft:#31485e;--line:#acceef44}
+body.dark::before{filter:brightness(.7)}
+main{margin:0;width:min(51vw,640px);border:1px solid #ffffff8c;border-radius:18px;backdrop-filter:blur(5px);box-shadow:0 16px 60px #0c21333d;padding:clamp(20px,3vw,38px)}
+#timer{font-size:min(7.2vw,86px)}
+#toggle{background:#203e59;box-shadow:0 6px 16px #1c344729}
+.dark #toggle{background:#ffcf91;color:#172d43}
+#empty{margin:28px auto 6px;line-height:1.6;word-break:keep-all}
+@media(max-aspect-ratio:6/5),(max-width:760px){
+body{padding:46svh 4vw 24px;align-items:start}
+body::before{height:54svh;background-position:95% 30%;mask-image:linear-gradient(black 84%,transparent)}
+main{margin:auto;width:100%;padding:18px}
+#timer{font-size:min(12vw,84px)}
+.scale{margin:12px auto 6px}
+.actions{margin:18px auto}
+section{padding-top:14px}
+#empty{margin:12px auto 0;font-size:13px}
+#empty svg{display:none}
+}
+
+body{--ink:#17131d;--accent:#da0052;--paper:#fffbed;--soft:#ffe45a;--line:#17131d;--muted:#58505c;--edge:#17131d;background:#ff4788}
+body.dark{--edge:#100d16;--paper:#211930;--accent:#ff83b2;--soft:#483963;--line:#fffbed}
+main{margin:auto;border:4px solid var(--edge);border-radius:4px;box-shadow:10px 10px var(--edge);backdrop-filter:none}
+button,#theme{border:2px solid var(--edge);box-shadow:3px 3px var(--edge)}
+#toggle,.dark #toggle{background:#e00058;color:white;box-shadow:3px 3px var(--edge)}
+button:disabled{color:var(--ink);opacity:.72}
+body::before{height:auto;mask-image:none;background-position:center;background-size:max(100vw,160svh) max(50vw,80svh)}
+@media(max-aspect-ratio:6/5),(max-width:760px){
+body{padding:24px 5vw;align-items:center}
+body::before{background-size:200vw 100vw;background-position:left top}
+main{box-shadow:6px 6px var(--edge)}
+}
+
+#outdoor{margin-left:auto;margin-right:12px;font-size:14px;padding:0 12px;height:44px;border-radius:24px}
+#theme{height:44px;width:44px}
+#state{text-align:center;font-weight:800;color:var(--accent);margin-top:24px}
+.scale{margin:10px auto;height:32px}
+#units{text-align:center;font-size:13px;color:var(--muted)}
+#splits{display:flex;justify-content:space-between;gap:6px;margin-top:20px;text-align:center;font-size:14px}
+#splits div{flex:1;background:var(--soft);padding:10px 0;border-radius:6px}
+#splits strong{display:block;font:700 clamp(16px,2vw,22px) Arial;margin-top:4px}
+.actions{margin:24px auto}
+.actions button{white-space:nowrap;touch-action:manipulation}
+button:disabled{background:#ddd;color:#555;opacity:1;box-shadow:none;border-color:#aaa}
+td small{display:block;color:var(--accent);font-weight:bold}
+body.field{background:white;--paper:white;--ink:black;--accent:black;--muted:#222;--soft:#ffeb42;--line:black}
+.field::before,.field .scale,.field #theme{display:none}
+.field #toggle,.field #outdoor{background:black;color:white}
+.field #outdoor{margin-right:0}
+.field #timer{font-weight:900}
+.field #fraction{font-size:.9em}
+.field main{box-shadow:none}
+#warning{text-align:center;font-size:13px}
+@media(max-width:1000px){
+.actions button{gap:4px;font-size:14px;padding:0 4px}
+.actions svg{display:none}
+#toggle{font-size:16px}
+}
+@media(max-width:760px),(max-aspect-ratio:6/5){
+body{padding:5svh 4vw calc(108px + env(safe-area-inset-bottom));align-items:start}
+main{padding:14px}
+.actions{position:fixed;bottom:0;left:0;right:0;margin:0 auto;z-index:5;background:var(--paper);max-width:640px;padding:12px 10px calc(15px + env(safe-area-inset-bottom));border:3px solid var(--edge);gap:8px}
+.actions button{height:62px}
+#toggle,#lap{flex:1.35}
+#state{margin-top:16px}
+section{margin-top:20px}
+h1{font-size:18px;gap:4px}
+#outdoor{padding:0 8px;margin-right:8px}
+#records{max-height:none}
+#timer{font-size:min(11.8vw,82px)}
+#splits strong{font-size:clamp(15px,4.6vw,22px)}
+}
+</style>
+<main>
+<header>
+<h1><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M10 2h4m-2 0v3m6 3 2-2m-8 8 3-4"/></svg>스톱워치</h1>
+<button id="outdoor" aria-pressed="false">야외 모드</button><button id="theme" aria-label="다크 모드" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a8 8 0 0 0 10 10Z"/></svg></button>
+</header>
+<div id="state" role="status"></div><div class="scale"><div id="ticks"></div></div>
+<div id="timer" role="timer"><span id="whole">00:00:00</span><span id="fraction">.00</span></div>
+<div id="units">시 : 분 : 초 . 1/100초</div>
+<div id="splits"><div>현재 구간<strong id="current"></strong></div><div role="status"><span id="previous">직전 랩</span><strong id="split"></strong></div></div>
+<div id="warning" role="alert"></div>
+<div class="actions">
+<button id="reset" disabled><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>초기화</button>
+<button id="toggle"><svg viewBox="0 0 24 24"><path id="symbol" fill="currentColor" d="M6 4v16l13-8Z"/></svg><span id="label">시작</span></button>
+<button id="lap" disabled><svg viewBox="0 0 24 24"><path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>랩 기록</button>
+</div>
+<section>
+<h2>랩 기록 <span id="count">0</span></h2>
+<div id="empty"><svg viewBox="0 0 24 24"><path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>‘랩 기록’을 누르면 구간이 저장되고 시간은 계속 흐릅니다.</div>
+<div id="records" hidden><table><thead><tr><th>랩</th><th>구간 시간</th><th>누적 시간</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+
+let running=false, start=0, saved=0, last=0, frame, laps=[], toggleAt=-Infinity, lapAt=-Infinity
+const key='stopwatch-v2'
+function persist(){
+  try{
+    if(!running&&!saved&&!laps.length) sessionStorage.removeItem(key)
+    else sessionStorage.setItem(key,JSON.stringify({running,saved,laps,origin:performance.timeOrigin+start}))
+    $('warning').textContent=''
+  }catch{$('warning').textContent='이 브라우저에서는 새로고침하면 기록이 사라질 수 있습니다.'}
+}
+function render(){
+  const parts=laps.map((v,i)=>v-(laps[i-1]||0))
+  const min=parts.reduce((a,b)=>Math.min(a,b),Infinity),max=parts.reduce((a,b)=>Math.max(a,b),0)
+  last=laps.at(-1)||0
+  $('rows').replaceChildren()
+  for(let i=laps.length-1;i>=0;i--){
+    const row=$('rows').insertRow()
+    for(const v of [pad(i+1),format(parts[i]),format(laps[i])]) row.insertCell().textContent=v
+    if(min!==max&&(parts[i]===min||parts[i]===max)){
+      const tag=document.createElement('small')
+      tag.textContent=parts[i]===min?'최단':'최장'
+      row.cells[0].append(tag)
+    }
+  }
+  $('previous').textContent=laps.length?'직전 랩 '+pad(laps.length):'직전 랩'
+  $('split').textContent=laps.length?format(parts.at(-1)):'—'
+  $('count').textContent=laps.length
+  $('empty').hidden=!!laps.length
+  $('records').hidden=!laps.length
+  $('records').scrollTop=0
+}
+const elapsed=()=>saved+(running?performance.now()-start:0)
+const pad=n=>String(Math.floor(n)).padStart(2,'0')
+function format(t){
+  return pad(t/360000)+':'+pad(t/6000%60)+':'+pad(t/100%60)+'.'+pad(t%100)
+}
+function draw(){
+  const t=Math.floor(elapsed()/10), value=format(t)
+  $('current').textContent=format(Math.max(0,t-last))
+  $('whole').textContent=value.slice(0,-3)
+  $('fraction').textContent=value.slice(-3)
+  $('ticks').style.transform='translateX('+(-1-t%100*.8)+'px)'
+  if(running) frame=requestAnimationFrame(draw)
+}
+function controls(){
+  $('state').textContent=running?'측정 중':saved?'일시정지 중':'준비'
+  $('label').textContent=running?'일시정지':saved?'재개':'시작'
+  $('symbol').setAttribute('d',running?'M6 5h3v14H6ZM15 5h3v14h-3Z':'M6 4v16l13-8Z')
+  $('reset').disabled=running||!saved
+  $('lap').disabled=!running
+  cancelAnimationFrame(frame)
+  draw()
+}
+
+$('toggle').onclick=()=>{
+  const now=performance.now()
+  if(now-toggleAt<160)return
+  toggleAt=now
+  if(running) saved+=now-start
+  else start=now
+  running=!running
+  controls()
+  persist()
+}
+$('lap').onclick=()=>{
+  const now=performance.now(),t=Math.floor((saved+now-start)/10)
+  if(!running||now-lapAt<160||t<=last)return
+  lapAt=now
+  laps.push(t)
+  render()
+  drawCurrent()
+  persist()
+  navigator.vibrate?.(35)
+}
+function drawCurrent(){
+  $('current').textContent=format(Math.max(0,Math.floor(elapsed()/10)-last))
+}
+$('reset').onclick=()=>{
+  saved=last=0
+  laps=[]
+  toggleAt=lapAt=-Infinity
+  render()
+  controls()
+  persist()
+}
+$('outdoor').onclick=()=>{
+  const field=document.body.classList.toggle('field')
+  $('outdoor').setAttribute('aria-pressed',field)
+  $('outdoor').textContent=field?'야외 모드 끄기':'야외 모드'
+}
+try{
+  const data=JSON.parse(sessionStorage.getItem(key))
+  if(data){
+    running=data.running
+    saved=data.saved
+    laps=data.laps
+    start=data.origin-performance.timeOrigin
+  }
+}catch{$('warning').textContent='새로고침 복원을 사용할 수 없습니다.'}
+render()
+controls()
+$('theme').onclick=()=>{
+  const dark=document.body.classList.toggle('dark')
+  $('theme').setAttribute('aria-pressed',dark)
+  $('theme').firstElementChild.innerHTML=dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>':'<path d="M21 13A9 9 0 0 1 11 3a8 8 0 0 0 10 10Z"/>'
+}
+</script>
+</html>
